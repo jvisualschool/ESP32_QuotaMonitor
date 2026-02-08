@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Antigravity Quota Monitor - Emulator</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .emulator-container {
+        background: #2a2a2a;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+
+      .screen {
+        width: 480px;
+        height: 320px;
+        background: #0a0a0a;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+      }
+
+      .screen:hover {
+        transform: scale(1.02);
+      }
+
+      .screen.light-mode {
+        background: #f5f5f5;
+      }
+
+      .screen-content {
+        width: 100%;
+        height: 100%;
+        padding: 10px 20px;
+        overflow-y: auto;
+      }
+
+      .title {
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        color: #00bfff;
+        margin-bottom: 10px;
+      }
+
+      .light-mode .title {
+        color: #1976d2;
+      }
+
+      .quota-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .quota-item {
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 8px 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+      }
+
+      .light-mode .quota-item {
+        background: #ffffff;
+        border-color: #e0e0e0;
+      }
+
+      .quota-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 2px 8px rgba(0, 191, 255, 0.3);
+      }
+
+      .status-led {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .status-led.green {
+        background: #00ff00;
+        box-shadow: 0 0 10px #00ff00;
+      }
+
+      .status-led.yellow {
+        background: #ffd700;
+        box-shadow: 0 0 10px #ffd700;
+      }
+
+      .status-led.red {
+        background: #ff0000;
+        box-shadow: 0 0 10px #ff0000;
+      }
+
+      .model-name {
+        flex: 1;
+        font-size: 12px;
+        color: #ffffff;
+        font-weight: 500;
+      }
+
+      .light-mode .model-name {
+        color: #333333;
+      }
+
+      .progress-container {
+        width: 100px;
+        height: 10px;
+        background: #333;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+
+      .light-mode .progress-container {
+        background: #e0e0e0;
+      }
+
+      .progress-bar {
+        height: 100%;
+        transition: width 0.5s ease;
+        border-radius: 5px;
+      }
+
+      .progress-bar.green {
+        background: #00ff00;
+      }
+
+      .progress-bar.yellow {
+        background: #ffd700;
+      }
+
+      .progress-bar.red {
+        background: #ff0000;
+      }
+
+      .quota-info {
+        font-size: 10px;
+        color: #aaaaaa;
+        white-space: nowrap;
+      }
+
+      .light-mode .quota-info {
+        color: #666666;
+      }
+
+      .footer {
+        text-align: center;
+        font-size: 14px;
+        color: #888;
+        margin-top: 10px;
+      }
+
+      .light-mode .footer {
+        color: #666;
+      }
+
+      .controls {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        background: #00bfff;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn:hover {
+        background: #0099cc;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 191, 255, 0.4);
+      }
+
+      .status-indicator {
+        position: absolute;
+        top: 25px;
+        right: 20px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #00ff00;
+        box-shadow: 0 0 15px #00ff00;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .loading {
+        text-align: center;
+        color: #888;
+        padding: 20px;
+      }
+
+      .info-panel {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 20px;
+        color: white;
+      }
+
+      .info-panel h3 {
+        margin-bottom: 10px;
+        color: #00bfff;
+      }
+
+      .info-panel p {
+        font-size: 14px;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="emulator-container">
+      <div class="screen" id="screen">
+        <div class="status-indicator"></div>
+        <div class="screen-content">
+          <div class="title">Antigravity Quota Monitor</div>
+          <div class="quota-list" id="quotaList">
+            <div class="loading">Loading quota data...</div>
+          </div>
+          <div class="footer" id="footer">Last Sync: Never</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" onclick="toggleTheme()">Toggle Theme</button>
+        <button class="btn" onclick="refreshData()">Refresh Data</button>
+      </div>
+
+      <div class="info-panel">
+        <h3>📡 Emulator Info</h3>
+        <p>
+          <strong>API URL:</strong> http://localhost:3000/quota.json<br />
+          <strong>Auto Refresh:</strong> Every 60 seconds<br />
+          <strong>Click screen:</strong> Toggle dark/light mode<br />
+          <strong>Status:</strong>
+          <span id="connectionStatus">Connecting...</span>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = "http://localhost:3000/quota.json";
+      let isDarkMode = true;
+      let autoRefreshInterval;
+
+      // 테마 전환
+      function toggleTheme() {
+        isDarkMode = !isDarkMode;
+        const screen = document.getElementById("screen");
+        if (isDarkMode) {
+          screen.classList.remove("light-mode");
+        } else {
+          screen.classList.add("light-mode");
+        }
+      }
+
+      // 화면 클릭 시 테마 전환
+      document.getElementById("screen").addEventListener("click", toggleTheme);
+
+      // Quota 데이터 가져오기
+      async function fetchQuotaData() {
+        try {
+          const response = await fetch(API_URL);
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          const data = await response.json();
+          updateUI(data);
+          updateConnectionStatus("Connected", true);
+        } catch (error) {
+          console.error("Error fetching quota data:", error);
+          updateConnectionStatus("Connection Failed", false);
+          showError(error.message);
+        }
+      }
+
+      // UI 업데이트
+      function updateUI(data) {
+        const quotaList = document.getElementById("quotaList");
+        quotaList.innerHTML = "";
+
+        if (!data.quotas || data.quotas.length === 0) {
+          quotaList.innerHTML =
+            '<div class="loading">No quota data available</div>';
+          return;
+        }
+
+        data.quotas.forEach((quota) => {
+          const item = createQuotaItem(quota);
+          quotaList.appendChild(item);
+        });
+
+        // Footer 업데이트
+        const footer = document.getElementById("footer");
+        const updateTime = new Date(data.updated_at).toLocaleString("ko-KR");
+        footer.textContent = `Last Sync: ${updateTime}`;
+      }
+
+      // Quota 아이템 생성
+      function createQuotaItem(quota) {
+        const item = document.createElement("div");
+        item.className = "quota-item";
+
+        // 상태 LED
+        const led = document.createElement("div");
+        led.className = `status-led ${quota.status}`;
+
+        // 모델명
+        const name = document.createElement("div");
+        name.className = "model-name";
+        name.textContent = quota.name;
+
+        // 프로그레스 바
+        const progressContainer = document.createElement("div");
+        progressContainer.className = "progress-container";
+        const progressBar = document.createElement("div");
+        progressBar.className = `progress-bar ${quota.status}`;
+        progressBar.style.width = `${quota.percent}%`;
+        progressContainer.appendChild(progressBar);
+
+        // Quota 정보
+        const info = document.createElement("div");
+        info.className = "quota-info";
+        info.textContent = `${quota.percent}% | ${quota.reset_time}`;
+
+        item.appendChild(led);
+        item.appendChild(name);
+        item.appendChild(progressContainer);
+        item.appendChild(info);
+
+        return item;
+      }
+
+      // 에러 표시
+      function showError(message) {
+        const quotaList = document.getElementById("quotaList");
+        quotaList.innerHTML = `
+                <div class="loading" style="color: #ff6b6b;">
+                    ⚠️ Error: ${message}<br>
+                    <small>Make sure the API server is running at ${API_URL}</small>
+                </div>
+            `;
+      }
+
+      // 연결 상태 업데이트
+      function updateConnectionStatus(status, isConnected) {
+        const statusElement = document.getElementById("connectionStatus");
+        statusElement.textContent = status;
+        statusElement.style.color = isConnected ? "#00FF00" : "#FF6B6B";
+      }
+
+      // 데이터 새로고침
+      function refreshData() {
+        console.log("Refreshing quota data...");
+        fetchQuotaData();
+      }
+
+      // 자동 새로고침 시작
+      function startAutoRefresh() {
+        // 즉시 한 번 실행
+        fetchQuotaData();
+
+        // 60초마다 자동 새로고침
+        autoRefreshInterval = setInterval(fetchQuotaData, 60000);
+      }
+
+      // 페이지 로드 시 시작
+      window.addEventListener("load", () => {
+        console.log("Emulator started");
+        startAutoRefresh();
+      });
+
+      // 페이지 언로드 시 정리
+      window.addEventListener("beforeunload", () => {
+        if (autoRefreshInterval) {
+          clearInterval(autoRefreshInterval);
+        }
+      });
+    </script>
+  </body>
+</html>
