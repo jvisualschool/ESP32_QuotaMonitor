@@ -2,6 +2,10 @@
 
 ESP32-S3에서 Antigravity AI 모델의 quota 사용량을 실시간으로 모니터링하는 프로젝트입니다.
 
+![Screenshot 1](screenshot/screenshot1.png)
+![Screenshot 2](screenshot/screenshot2.png)
+![Screenshot 3](screenshot/screenshot3.JPG)
+
 ## 📋 기능
 
 - ✅ 여러 AI 모델의 quota 사용량 표시
